@@ -3,7 +3,7 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "DigitalVirology"
+name = "pykinaxe"
 version = "0.1.0"
 requires-python = ">=3.11"
 # Core scientific/runtime dependencies used by the terminal analysis workflow.
@@ -31,11 +31,8 @@ web = [
     "Flask>=3.0",
     "gunicorn>=21.2",
 ]
-# Development tooling. Not needed to run the pipeline: the test suites are plain
-# assert scripts that run under a bare `python`, and pytest only adds collection
-# and reporting on top of them.
+# Development tooling. Not needed to run the pipeline.
 dev = [
-    "pytest>=8.0",
     "ruff>=0.6",
 ]
 
@@ -103,14 +100,3 @@ ignore = [
     # rather than a bulk edit.
     "B905",
 ]
-
-[tool.ruff.lint.per-file-ignores]
-# Tests use plain asserts (see the module docstrings).
-"tests/*" = ["B011"]
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-pythonpath = ["src"]
-# Only the unit-test modules; compare_pykinaxe_krsa.py is a manual comparison
-# script that needs a full analysis run and its KRSA reference outputs.
-python_files = ["test_*.py"]

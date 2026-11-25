@@ -385,9 +385,9 @@ class KinaseFamiliesActivityAnalysis(KinaseActivityAnalysis):
 def build_family_analysis(debugging_print: bool = False) -> KinaseFamiliesActivityAnalysis:
     """Construct the family analysis worker from the family config defaults.
 
-    Shared runtime parameters (permutations, BLAST threshold, mapping-strictness
-    flags, ...) use the class defaults; only the family-config-controlled
-    parameters (chiefly the higher Z-score threshold) are overridden here.
+    Shared runtime parameters (BLAST threshold, mapping-strictness flags, ...)
+    use the class defaults; only the family-config-controlled parameters
+    (chiefly the higher Z-score threshold) are overridden here.
     Figures are disabled.
 
     Args:

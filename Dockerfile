@@ -1,7 +1,7 @@
 # Hugging Face Spaces (Docker SDK) image for the pyKinaXe backend.
 # HF expects the app to listen on 0.0.0.0:7860.
 
-FROM python:3.11-slim
+FROM python:3.13-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

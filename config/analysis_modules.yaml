@@ -30,9 +30,12 @@ peptide_analysis:
 pathway_enrichment_analysis:
   default_significance_level_pathways: 0.05
   default_uka_visualization_metric: kinase_change
-  # g:GOSt REST endpoint. The endpoint of an archived release, e.g.
-  # https://biit.cs.ut.ee/gprofiler_archive3/e111_eg58_p18/api/gost/profile/,
-  # pins the annotation database of a run.
+  # g:GOSt REST endpoint of the live server, whose annotation data change with
+  # every g:Profiler update. The endpoint of an archived release, e.g.
+  # https://biit.cs.ut.ee/gprofiler_archive3/e113_eg59_p19/api/gost/profile/,
+  # pins the annotation database of a run, but an older release can give other
+  # pathway results than the live server. The current release e114_eg62_p19 had
+  # no archive yet on 2026-11-25; once it has one, point this URL at it.
   gprofiler_profile_url: https://biit.cs.ut.ee/gprofiler/api/gost/profile/
   # Validation whitelist. The ACTIVE value (pathway_background) lives in
   # pipeline_defaults.yaml -> default_pathway_enrichment_params.

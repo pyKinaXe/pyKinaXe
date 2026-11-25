@@ -67,18 +67,18 @@ python webapp/pykinaxe_webapp.py
 ## Repository Layout
 
 ```text
-config/   configurations, default settings, runtime flags
-data/     input data, external resources, processed peptide-kinase mapping tables
-docs/     architecture, installation, and method notes
-scripts/  human-facing command-line entry points
-src/      core engine of pyKinaXe
-tests/    validation and comparison scripts / notebooks
-webapp/   Flask backend plus static frontend assets
+config/            configurations, default settings, runtime flags
+data/              input data, external resources, processed peptide-kinase mapping tables
+docs/              architecture, installation, and method notes
+scripts/           human-facing command-line entry points
+src/               core engine of pyKinaXe
+validation_paper/  scripts and reference outputs behind the paper's comparisons
+webapp/            Flask backend plus static frontend assets
 ```
 
 ## Installation
 
-Python `3.11+` is required.
+Python `3.11+` is required. Tested with Python 3.13.
 
 ### Option 1: Conda Environment From `environment.yml` (Recommended)
 
@@ -170,7 +170,7 @@ For more detail, see:
 - [src/kx_data_enricher.py](src/kx_data_enricher.py): sample-annotation enrichment and several data-collection utilities
 - [src/kx_image_processor.py](src/kx_image_processor.py): mask detection, reference-spot detection, grid localization, intensity extraction, QC plots
 - [src/kx_peptide_analysis.py](src/kx_peptide_analysis.py): peptide-level statistics and heatmaps / waterfall plots
-- [src/kx_upstream_kinase_analysis.py](src/kx_upstream_kinase_analysis.py): kinase mapping, permutation scoring, UKA/KPEA outputs
+- [src/kx_upstream_kinase_analysis.py](src/kx_upstream_kinase_analysis.py): kinase mapping, z-scoring against the exact hypergeometric null, UKA/KPEA outputs
 - [src/kx_pathway_enrichment_analysis.py](src/kx_pathway_enrichment_analysis.py): g:Profiler-based pathway enrichment
 - [src/kx_plot_results.py](src/kx_plot_results.py): reusable plotting classes
 - [webapp/pykinaxe_webapp.py](webapp/pykinaxe_webapp.py): Flask API, upload handling, persistent queue, runtime lifecycle
@@ -180,7 +180,7 @@ For more detail, see:
 
 The pipeline writes outputs under `results/` by default, unless overridden by
 environment or web runtime settings. The exact layout depends on whether the
-run is launched from the terminal pipeline or the web app, but in both cases.
+run is launched from the terminal pipeline or the web app.
 
 The web app automatically downloads the results to user's default Downloads folder.
 

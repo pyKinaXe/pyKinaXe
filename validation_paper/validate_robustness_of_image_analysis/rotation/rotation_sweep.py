@@ -5,7 +5,7 @@ the only difference between two steps. ../translation/ is the corresponding
 translation test on the same shared code (../robustness_common.py). NOTE.txt
 in this folder holds the result and the derivation of the tolerated window.
 
-    python validation_paper/validate_robustnes_of_image_analysis/rotation/rotation_sweep.py
+    python validation_paper/validate_robustness_of_image_analysis/rotation/rotation_sweep.py
     ... --from -3 --to 3 --step 0.05
     ... --image 640091210_W1_F1_T200_P94_I473_A30.tif --no-panels
 

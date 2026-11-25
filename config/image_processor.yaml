@@ -245,5 +245,5 @@ processing_stage_figures:
   background_subtraction: false       # visualize_background_subtraction
   circular_mask_detection: false     # visualize_circular_mask_detection
   grid_refinement: false              # visualize_grid_refinement
-  reference_spots: true             # visualize_refined_reference_spots
+  reference_spots: false             # visualize_refined_reference_spots
   square_mask: false                 # visualize_square_mask

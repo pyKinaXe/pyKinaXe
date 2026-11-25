@@ -5,7 +5,7 @@ transformation is a plain array copy and any disagreement belongs to the
 detector. ../rotation/ is the corresponding rotation test on the same shared
 code (../robustness_common.py). NOTE.txt in this folder holds the result.
 
-    python validation_paper/validate_robustnes_of_image_analysis/translation/translation_sweep.py
+    python validation_paper/validate_robustness_of_image_analysis/translation/translation_sweep.py
     ... --axes x --from -100 --to 100 --step 2
     ... --image 640091210_W1_F1_T10_P32_I1_A30.tif --no-panels
 

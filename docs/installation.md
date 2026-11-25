@@ -1,6 +1,6 @@
 # Installation
 
-pyKinaXe requires Python 3.11 or newer (see `pyproject.toml`).
+pyKinaXe requires Python 3.11 or newer (see `pyproject.toml`). It is tested with Python 3.13.
 
 ## Conda (recommended)
 
