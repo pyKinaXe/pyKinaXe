@@ -75,6 +75,12 @@ enrichment table, PTM resources), scores the kinases with the KPEA Z-score and
 writes the kinase tables and the sets for the overlap diagrams. Output: one
 kinase table per array and comparison.
 
+The PTM tables come from kinase-substrate databases that keep an accession
+after UniProt has deleted the entry. Before the mapping, every enzyme that is
+not in the table of reviewed human UniProt entries
+(`data/external/PTM/UniProt/uniprot_gene_symbols_human_<release>.tsv`) is
+removed and named on stdout. `uniprot_entries_path=None` switches this off.
+
 ### `src/kx_upstream_kinase_families_analysis.py`
 
 The same scoring at the level of kinase families, with KRSA's family

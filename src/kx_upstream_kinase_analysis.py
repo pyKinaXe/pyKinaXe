@@ -289,10 +289,15 @@ class KinaseActivityAnalysis:
         input_stk_ptm_path=UPSTREAM_KINASE_ANALYSIS_DEFAULTS["input_stk_ptm_path"],
         input_ptk_ptm_path=UPSTREAM_KINASE_ANALYSIS_DEFAULTS["input_ptk_ptm_path"],
         kpea_chip_numbers=None,
+        uniprot_entries_path=UPSTREAM_KINASE_ANALYSIS_DEFAULTS["uniprot_entries_path"],
     ):
         """Store the mapping resources, evidence filters and KPEA settings.
-        
+
         Args:
+            uniprot_entries_path: UniProt table (column ``Entry``) of the reviewed
+                human entries. Enzymes of the PTM tables that are not listed there
+                were deleted from UniProt after the tables were built and are
+                removed before the mapping. ``None`` keeps every enzyme.
             debugging_print: Whether to print additional debug information.
             kpea_background_universe: Population the null draws from. ``"chip"``
                 (default) uses the full mapping reference -- KRSA's convention --
@@ -338,6 +343,9 @@ class KinaseActivityAnalysis:
         )
         self.input_stk_ptm_path = Path(input_stk_ptm_path)
         self.input_ptk_ptm_path = Path(input_ptk_ptm_path)
+        self.uniprot_entries_path = (
+            None if uniprot_entries_path is None else Path(uniprot_entries_path)
+        )
         self._peptide_enrichment_cache = None
         self._blast_cache = None
         self._blast_peptide_to_proteins_cache = None
@@ -979,6 +987,68 @@ class KinaseActivityAnalysis:
             .to_dict()
         )
 
+    def _load_current_uniprot_entries(self):
+        """Return the accessions of the reviewed human UniProt entries.
+
+        Returns:
+            frozenset | None: The accessions, or ``None`` when the filter is
+                switched off (``uniprot_entries_path=None``) or the table cannot
+                be used; every enzyme of the PTM tables is then kept.
+        """
+        path = self.uniprot_entries_path
+        if path is None:
+            return None
+        if not path.is_file():
+            print(
+                f"     WARNING: UniProt entry table {path} not found; enzymes "
+                "deleted from UniProt are not removed from the PTM tables."
+            )
+            return None
+        table = pd.read_csv(path, sep="\t", dtype=str)
+        if "Entry" not in table.columns:
+            print(
+                f"     WARNING: UniProt entry table {path} has no 'Entry' column; "
+                "enzymes deleted from UniProt are not removed from the PTM tables."
+            )
+            return None
+        return frozenset(table["Entry"].dropna().str.strip())
+
+    @staticmethod
+    def _drop_deleted_uniprot_enzymes(df_ptm, array_type, current_entries):
+        """Remove the rows of enzymes that are no longer UniProt entries.
+
+        The PTM tables are built from kinase-substrate databases that keep an
+        accession after UniProt has deleted the entry. Such an enzyme has no
+        gene and no name any more (the UniProt lookup answers with the protein
+        name "deleted"), and its substrate list usually duplicates that of the
+        entry that replaced it, so it is not scored. An isoform accession
+        (``P12345-2``) is checked by its canonical part.
+
+        Args:
+            df_ptm: PTM interaction table with the column ``ptm_enzyme``.
+            array_type: ``"PTK"`` or ``"STK"``; used in the log line only.
+            current_entries: Output of :meth:`_load_current_uniprot_entries`.
+
+        Returns:
+            pd.DataFrame: ``df_ptm`` without the rows of deleted enzymes.
+        """
+        if current_entries is None or df_ptm is None or df_ptm.empty:
+            return df_ptm
+        if "ptm_enzyme" not in df_ptm.columns:
+            return df_ptm
+        enzymes = df_ptm["ptm_enzyme"]
+        canonical = enzymes.astype(str).str.strip().str.split("-").str[0]
+        deleted = enzymes.notna() & ~canonical.isin(current_entries)
+        if not deleted.any():
+            return df_ptm
+        dropped = sorted(set(enzymes[deleted].astype(str).str.strip()))
+        shown = ", ".join(dropped[:10]) + (" ..." if len(dropped) > 10 else "")
+        print(
+            f"     {array_type}: removed {int(deleted.sum())} PTM rows of "
+            f"{len(dropped)} enzyme(s) that are no longer UniProt entries: {shown}"
+        )
+        return df_ptm[~deleted].reset_index(drop=True)
+
     def _load_and_merge_ptm_data(self):
         missing_paths = [
             path
@@ -995,6 +1065,10 @@ class KinaseActivityAnalysis:
 
         ptm_stk = pd.read_csv(self.input_stk_ptm_path)
         ptm_ptk = pd.read_csv(self.input_ptk_ptm_path)
+
+        current_entries = self._load_current_uniprot_entries()
+        ptm_stk = self._drop_deleted_uniprot_enzymes(ptm_stk, "STK", current_entries)
+        ptm_ptk = self._drop_deleted_uniprot_enzymes(ptm_ptk, "PTK", current_entries)
 
         ptm_stk = self._filter_ptm_interactions_for_uka(ptm_stk, array_type="STK")
         ptm_ptk = self._filter_ptm_interactions_for_uka(ptm_ptk, array_type="PTK")

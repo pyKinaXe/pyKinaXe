@@ -97,6 +97,10 @@ UPSTREAM_KINASE_ANALYSIS_DEFAULTS = {
     "input_ptk_ptm_path": resolve_repo_path(
         _CONFIG["upstream_kinase_analysis"]["input_ptk_ptm_path"]
     ),
+    # Reviewed human UniProt entries of the release the PTM tables were built
+    # from (config/data_enricher.yaml). An enzyme of the PTM tables that is not
+    # in this list is no longer a UniProt entry and is not scored.
+    "uniprot_entries_path": _ENRICHER_PTM["default_uniprot_gene_symbols_path"],
     "candidate_data_paths": tuple(
         _CONFIG["upstream_kinase_analysis"]["candidate_data_paths"]
     ),
